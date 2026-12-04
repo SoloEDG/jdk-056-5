@@ -504,6 +504,112 @@ meter {
 .show-center {
   min-width: 0;
 }
+.canvas-stack {
+  position: relative;
+}
+.canvas-stack > canvas {
+  width: 100%;
+  min-height: 300px;
+  object-fit: contain;
+}
+.swap-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.protected-list {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.protected-title {
+  font-size: 11px;
+  color: var(--text);
+  margin: 8px 0 6px;
+}
+.gap-box {
+  border: 1px solid #6b4a45;
+  background: #2a2130;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.gap-box ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: #ffb9a5;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.handover-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-height: 260px;
+  overflow: auto;
+}
+.handover-list li button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 3px 0;
+  font: 10px var(--mono);
+  padding: 6px 8px;
+}
+.handover-list li.current button {
+  border-color: #e0c178;
+  background: #34304d;
+}
+.handover-list li.failed button {
+  border-color: #a35d6d;
+}
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.roster-item {
+  position: relative;
+  height: 46px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #111a2e;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 4px;
+}
+.roster-item.low {
+  border-color: #a35d6d;
+}
+.roster-soc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #7fa6e6, #4d72c0);
+  opacity: 0.45;
+  z-index: 0;
+}
+.roster-item.ground .roster-soc {
+  background: linear-gradient(180deg, #8be0c0, #3f9c78);
+}
+.roster-id,
+.roster-role,
+.roster-pct {
+  position: relative;
+  z-index: 1;
+  font-size: 9px;
+}
+.roster-role {
+  color: var(--muted);
+}
+.roster-pct {
+  font-family: var(--mono);
+}
 .preview-toolbar {
   display: flex;
   align-items: center;

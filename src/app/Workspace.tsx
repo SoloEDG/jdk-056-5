@@ -1,10 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Formation } from "../shared/document";
 import { FormationPanel, initialFormations } from "../features/formations";
 import { PathPanel } from "../features/paths";
 import { makePlan, TimelinePanel } from "../features/timeline";
 import { checkPlan, SafetyPanel } from "../features/safety";
 import { PreviewPanel, ShowCanvas } from "../features/preview";
+import {
+  defaultSwapSpec,
+  scheduleSwaps,
+  verifySwaps,
+  SwapPanel,
+  RotationPanel,
+  RosterPanel,
+  SwapCanvas,
+  type SwapSpec,
+  type SwapPlan,
+} from "../features/swap";
+
 export function Workspace() {
   const [formations, setFormations] = useState(initialFormations);
   const [active, setActive] = useState("heart");
@@ -16,11 +28,25 @@ export function Workspace() {
   const [running, setRunning] = useState(false);
   const [top, setTop] = useState(false);
   const [trails, setTrails] = useState(true);
+  const [showSwap, setShowSwap] = useState(true);
+  const [swapSpec, setSwapSpec] = useState<SwapSpec>(() => defaultSwapSpec());
+
   const plan = useMemo(
     () => makePlan(formations, 40, maxSpeed, lift, bend),
     [formations, maxSpeed, lift, bend],
   );
   const conflicts = useMemo(() => checkPlan(plan, minimum), [plan, minimum]);
+
+  // 换电计划：身份在重新核算间通过 ref 保存上一版计划保持稳定
+  const previousSwapRef = useRef<SwapPlan | null>(null);
+  const swap = useMemo(() => {
+    const next = scheduleSwaps(plan, swapSpec, previousSwapRef.current);
+    previousSwapRef.current = next;
+    return next;
+  }, [plan, swapSpec]);
+  const verifiedSwap = useMemo(() => verifySwaps(plan, swap), [plan, swap]);
+  swap.checks = verifiedSwap;
+
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(() => setTime((value) => value + 0.08), 80);
@@ -32,6 +58,7 @@ export function Workspace() {
       setRunning(false);
     }
   }, [time, plan.total]);
+
   function update(formation: Formation) {
     setRunning(false);
     setFormations((previous) =>
@@ -42,16 +69,19 @@ export function Workspace() {
     setRunning(false);
     setTime(value);
   }
+
   return (
     <div className="drone-app">
       <header>
         <div>
           <span className="eyebrow">SKY CHOREOGRAPHY</span>
           <h1>
-            星序 <span>无人机夜空编队设计器</span>
+            星序 <span>无人机编队 · 中途换电调度</span>
           </h1>
         </div>
-        <span className="mono">40 AIRCRAFT / 3D</span>
+        <span className="mono">
+          40 主机 + {swapSpec.reserveCount} 备用 = {40 + swapSpec.reserveCount} 架 / 3D
+        </span>
       </header>
       <main className="drone-layout">
         <aside>
@@ -70,6 +100,11 @@ export function Workspace() {
               setRunning(false);
             }}
           />
+          <SwapPanel
+            spec={swapSpec}
+            formationIds={formations.map((f) => ({ id: f.id, name: f.name }))}
+            onChange={setSwapSpec}
+          />
         </aside>
         <div className="show-center">
           <PreviewPanel
@@ -78,8 +113,14 @@ export function Workspace() {
             setTop={setTop}
             trails={trails}
             setTrails={setTrails}
+            swap={swap}
+            showSwap={showSwap}
+            toggleSwap={() => setShowSwap((value) => !value)}
           />
-          <ShowCanvas plan={plan} time={time} top={top} trails={trails} />
+          <div className="canvas-stack">
+            <ShowCanvas plan={plan} time={time} top={top} trails={trails} />
+            {showSwap && <SwapCanvas show={plan} swap={swap} time={time} top={top} />}
+          </div>
           <TimelinePanel
             plan={plan}
             time={time}
@@ -94,6 +135,8 @@ export function Workspace() {
           />
         </div>
         <aside>
+          <RotationPanel swap={swap} time={time} seek={seek} />
+          <RosterPanel show={plan} swap={swap} time={time} />
           <SafetyPanel
             plan={plan}
             conflicts={conflicts}

@@ -1,17 +1,25 @@
 import type { ShowPlan } from "../../../shared/document";
 import { downloadPlan } from "../lib/download";
+import type { SwapPlan } from "../../swap/model/types";
+
 export function PreviewPanel({
   plan,
   top,
   setTop,
   trails,
   setTrails,
+  swap,
+  showSwap,
+  toggleSwap,
 }: {
   plan: ShowPlan;
   top: boolean;
   setTop: (value: boolean) => void;
   trails: boolean;
   setTrails: (value: boolean) => void;
+  swap: SwapPlan;
+  showSwap: boolean;
+  toggleSwap: () => void;
 }) {
   return (
     <div className="preview-toolbar">
@@ -31,7 +39,11 @@ export function PreviewPanel({
         />
         显示路径
       </label>
-      <button onClick={() => downloadPlan(plan)}>下载编排</button>
+      <label className="check">
+        <input type="checkbox" checked={showSwap} onChange={toggleSwap} />
+        换电叠加
+      </label>
+      <button onClick={() => downloadPlan(plan, swap)}>下载编排</button>
     </div>
   );
 }

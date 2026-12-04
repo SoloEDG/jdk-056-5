@@ -1,5 +1,8 @@
 import type { FlightPath, Vec3 } from "../../../shared/document";
-export function bezier(path: FlightPath, t: number): Vec3 {
+
+type ControlPath = Pick<FlightPath, "points">;
+
+export function bezier(path: ControlPath, t: number): Vec3 {
   const [p0, p1, p2, p3] = path.points;
   const u = 1 - t;
   return {
@@ -8,7 +11,7 @@ export function bezier(path: FlightPath, t: number): Vec3 {
     z: u ** 3 * p0.z + 3 * u ** 2 * t * p1.z + 3 * u * t ** 2 * p2.z + t ** 3 * p3.z,
   };
 }
-export function bezierSpeed(path: FlightPath, t: number) {
+export function bezierSpeed(path: ControlPath, t: number) {
   const [a, b, c, d] = path.points;
   const axis = (key: keyof Vec3) =>
     3 *
